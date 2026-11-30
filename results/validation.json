@@ -1,0 +1,20 @@
+{
+  "notebook_all_code_cells_passed": true,
+  "code_cells": 17,
+  "figures": 7,
+  "dtw_reference_check": "Matches librosa.sequence.dtw on four variable-length examples",
+  "streamlit_checks": [
+    "initial render",
+    "selected-audio inference",
+    "DTW alignment",
+    "digit selection",
+    "model selection",
+    "spectrogram representation"
+  ],
+  "saved_prediction_consistency": {
+    "tested_heldout_clips": 8,
+    "all_matched": true
+  },
+  "silence_rejection": true,
+  "visual_browser_review": "Reference design inspected; local app browser preview unavailable. Functional validation performed with Streamlit AppTest."
+}

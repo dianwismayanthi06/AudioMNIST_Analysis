@@ -1,0 +1,58 @@
+{
+  "n_recordings": 3000,
+  "n_speakers": 60,
+  "n_classes": 10,
+  "n_train": 1800,
+  "n_validation": 600,
+  "n_test": 600,
+  "n_references": 360,
+  "dtw": {
+    "accuracy": 0.925,
+    "macro_f1": 0.924670115132435
+  },
+  "euclidean": {
+    "accuracy": 0.9283333333333333,
+    "macro_f1": 0.9283892279483279
+  },
+  "dtw_accuracy_ci": [
+    0.8933333333333334,
+    0.9566666666666667
+  ],
+  "euclidean_accuracy_ci": [
+    0.8866666666666667,
+    0.9616666666666668
+  ],
+  "accuracy_difference": -0.0033333333333332993,
+  "difference_ci": [
+    -0.02666666666666673,
+    0.020000000000000018
+  ],
+  "duration_friedman": {
+    "statistic": 352.97818181818184,
+    "p_value": 1.4397229496465486e-70,
+    "kendall_w": 0.6536632996632997
+  },
+  "most_confused": {
+    "actual": 1,
+    "predicted": 9,
+    "count": 7
+  },
+  "pca_variance": [
+    0.125834658741951,
+    0.10561983287334442
+  ],
+  "source_commit": "630d7dab4c040882834de6fa21baf9a60372accd",
+  "source": "Original AudioMNIST repository; subset of the corpus linked on Kaggle",
+  "duration_mean": 0.596057375,
+  "duplicate_files": 0,
+  "compute_seconds": 26.59532890200012,
+  "environment": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "librosa": "0.11.0",
+    "numba": "0.68.1",
+    "soundfile": "0.14.0"
+  }
+}
