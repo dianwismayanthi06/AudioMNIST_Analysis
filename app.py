@@ -236,7 +236,7 @@ with tabs[5]:
 4. **Fitur:** 13 MFCC, 40 Mel bands, frame 25 ms dan hop 10 ms. Mean dan SD koefisien dihitung dari frame train saja.
 5. **Model:** exact DTW, biaya lokal Euclidean; 1-NN dengan 180 atau 360 referensi. Jumlah dipilih berdasarkan macro-F1 validation.
 6. **Pembanding:** interpolasi MFCC menjadi 64 frame + 1-NN Euclidean; referensi dan data uji sama.
-7. **Evaluasi:** accuracy, macro-F1, metrik per angka, confusion matrix, bootstrap klaster penutur, dan tempo terkontrol.''')
+7. **Evaluasi:** accuracy, macro-F1, metrik per angka, confusion matrix, bootstrap klaster speaker, dan tempo terkontrol.''')
     st.dataframe(M.groupby('split').agg(Rekaman=('file','count'),Penutur=('speaker','nunique')).reindex(['train','validation','test']),width='stretch')
     st.markdown('**Batas interpretasi.** Hanya angka bahasa Inggris yang diucapkan secara terpisah. Tidak mengukur transkripsi kalimat, angka bahasa Indonesia, atau performa pada semua mikrofon dan kondisi bising. Jarak model tidak menunjukkan confidence terkalibrasi.')
     st.markdown(f"**Provenance.** WAV asli dari [AudioMNIST](https://github.com/soerenab/AudioMNIST), commit `{S['source_commit']}`. Dataset yang ditautkan pada tugas: [Kaggle Audio MNIST](https://www.kaggle.com/datasets/sripaadsrinivasan/audio-mnist). Berkas unduhan dilengkapi manifest SHA-256. Lisensi sumber disertakan.")
