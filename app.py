@@ -89,9 +89,9 @@ bars=''.join(f'<rect x="{i*10}" y="{40-(8+(i*17)%32)}" width="5" height="{2*(8+(
 st.markdown(f'''<div class="hero"><div><div class="eyebrow">SOUND → PATTERN → UNDERSTANDING</div><div class="hero-title">Hear the<br><em>pattern.</em></div><p>Bagaimana komputer mengenali angka dari suara?<br>Jelajahi rekaman, lihat pola ucapan, dan temukan apa yang terjadi ketika suara bertemu statistik.</p></div><div class="ticket"><div class="ticket-top">FIELD NOTES / AUDIO MNIST / ENGLISH DIGITS</div><div class="ticket-big">Ten digits.<br>Many voices.</div><svg viewBox="0 0 300 80" style="width:100%;margin:16px 0">{bars}</svg><div class="ticket-bottom"><span>60 VOICES · 3,000 RECORDINGS</span><span>VOL. 01 ↗</span></div></div></div>''',unsafe_allow_html=True)
 
 cols=st.columns(4)
-for c,label,value in zip(cols,['Rekaman dianalisis','Penutur pada data uji','Akurasi DTW / test','Macro-F1 / test'],
+for c,label,value in zip(cols,['Rekaman dianalisis','Speaker pada data uji','Akurasi DTW / test','Macro-F1 / test'],
     [f"{S['n_recordings']:,}",12,f"{S['dtw']['accuracy']:.1%}",f"{S['dtw']['macro_f1']:.3f}"]): c.metric(label,value)
-note('Hasil dari subset 3.000 rekaman AudioMNIST. Data uji berisi 600 rekaman dari 12 penutur yang tidak muncul pada data latih maupun validasi.')
+note('Hasil dari subset 3.000 rekaman AudioMNIST. Data uji berisi 600 rekaman dari 12 speaker yang tidak muncul pada data latih maupun validasi.')
 tabs=st.tabs(['01 / Overview','02 / Listening room','03 / Inside DTW','04 / Model report','05 / Tempo lab','06 / Study notes'])
 
 with tabs[0]:
@@ -118,7 +118,7 @@ with tabs[1]:
     tag('LISTEN CLOSELY');st.subheader('Dengarkan suara. Lihat jejaknya.')
     a,b,c=st.columns([1,1,2])
     d=a.selectbox('Angka',list(range(10)),key='listen_digit')
-    sp=b.selectbox('Penutur',sorted(M.speaker.unique()),key='listen_speaker')
+    sp=b.selectbox('Speaker',sorted(M.speaker.unique()),key='listen_speaker')
     selection=M[(M.digit==d)&(M.speaker==sp)]
     name=c.selectbox('Rekaman',selection.file.tolist(),key='listen_file')
     row=selection[selection.file==name].iloc[0]
@@ -181,7 +181,7 @@ with tabs[2]:
             note('Jalur yang membelok menunjukkan bagian ucapan yang diselaraskan pada waktu berbeda. Skor dihitung dengan mencari jalur berbiaya kumulatif minimum, lalu membaginya dengan panjang jalur tersebut.')
     pair=pd.read_csv(OUT/'pair_distances.csv');pair['Pasangan']=pair.same_digit.map({True:'Angka sama',False:'Angka berbeda'})
     chart(px.box(pair,x='Pasangan',y='dtw_distance',color='Pasangan',color_discrete_sequence=['#ffeb86','#dc6b87'],points=False,labels={'dtw_distance':'Jarak DTW'}),key='pairs')
-    st.caption('600 pasangan eksploratif dari train, selalu lintas penutur. Pasangan dapat berbagi rekaman; boxplot ini bersifat deskriptif.')
+    st.caption('600 pasangan eksploratif dari train, selalu lintas speaker. Pasangan dapat berbagi rekaman; boxplot ini bersifat deskriptif.')
 
 with tabs[3]:
     tag('ON UNSEEN SPEAKERS');st.subheader('Bagaimana hasilnya pada suara baru?')
@@ -190,10 +190,10 @@ with tabs[3]:
     with c1:
         chart(px.bar(compare.melt(id_vars='Metode',var_name='Metrik',value_name='Skor'),x='Metrik',y='Skor',color='Metode',barmode='group',range_y=[0,1],color_discrete_sequence=['#ffeb86','#dc6b87']),key='comparison')
     with c2:
-        st.markdown(f"Akurasi DTW: **{S['dtw']['accuracy']:.2%}**; interval bootstrap klaster penutur 95%: **{S['dtw_accuracy_ci'][0]:.2%}–{S['dtw_accuracy_ci'][1]:.2%}**.")
+        st.markdown(f"Akurasi DTW: **{S['dtw']['accuracy']:.2%}**; interval bootstrap klaster speaker 95%: **{S['dtw_accuracy_ci'][0]:.2%}–{S['dtw_accuracy_ci'][1]:.2%}**.")
         lo,hi=S['difference_ci']
         st.markdown(f"Selisih akurasi DTW − Euclidean: **{S['accuracy_difference']*100:+.2f} poin persentase**, interval 95% **[{lo*100:+.2f}, {hi*100:+.2f}]**.")
-        st.markdown('Interval memperhitungkan pengelompokan 50 rekaman per penutur melalui 2.000 resampling penutur. Hanya 12 penutur uji; ketidakpastian generalisasi masih perlu diperhatikan.')
+        st.markdown('Interval memperhitungkan pengelompokan 50 rekaman per speaker melalui 2.000 resampling speaker. Hanya 12 speaker uji; ketidakpastian generalisasi masih perlu diperhatikan.')
     model=st.selectbox('Confusion matrix',['DTW','Euclidean'],key='cm_model')
     cm=pd.read_csv(OUT/f"confusion_{model.lower()}.csv",index_col=0)
     chart(px.imshow(cm.to_numpy(),x=[str(i) for i in range(10)],y=[str(i) for i in range(10)],text_auto=True,color_continuous_scale=['#20294d','#914365','#ffeb86'],labels=dict(x='Prediksi',y='Aktual',color='Jumlah')),key='cm',height=480)
@@ -204,10 +204,10 @@ with tabs[3]:
     errs=P[P.digit!=P.pred_dtw] if filt=='Salah diprediksi' else P
     if len(errs):
         errname=st.selectbox('Pilih hasil prediksi',errs.file.tolist(),key='error_clip')
-        rr=errs[errs.file==errname].iloc[0];st.write(f"Aktual **{rr.digit}** → prediksi **{rr.pred_dtw}** · penutur {rr.speaker}")
+        rr=errs[errs.file==errname].iloc[0];st.write(f"Aktual **{rr.digit}** → prediksi **{rr.pred_dtw}** · speaker {rr.speaker}")
         bts=get_audio(rr.relative_path)
         if bts:st.audio(bts)
-        st.caption(f'Referensi terdekat: {rr.nearest_reference}. Dengarkan sebelum mengaitkan kesalahan dengan artikulasi atau karakter penutur.')
+        st.caption(f'Referensi terdekat: {rr.nearest_reference}. Dengarkan sebelum mengaitkan kesalahan dengan artikulasi atau karakter speaker.')
     else:st.info('Tidak ada kesalahan pada pilihan ini.')
     st.download_button('Unduh prediksi data uji ↓',P.to_csv(index=False).encode(),'test_predictions.csv','text/csv')
 
@@ -216,7 +216,7 @@ with tabs[4]:
     tempo=pd.read_csv(OUT/'tempo_predictions.csv');ts=tempo.groupby('rate').correct.agg(['mean','count']).reset_index()
     ts['Kondisi']=ts.rate.map({.8:'0,8× / lebih lambat',1.:'1,0× / asli',1.2:'1,2× / lebih cepat'})
     chart(px.bar(ts,x='Kondisi',y='mean',text=ts['mean'].map(lambda v:f'{v:.1%}'),range_y=[0,1.05],color_discrete_sequence=['#ffeb86'],labels={'mean':'Akurasi'}),key='tempo')
-    note('Eksperimen tambahan pada 60 rekaman uji yang sama di ketiga kondisi: 10 angka × 6 penutur. Time-stretch mempertahankan pitch. Hasil ini bersifat eksploratif dan tidak mewakili seluruh 600 rekaman uji.')
+    note('Eksperimen tambahan pada 60 rekaman uji yang sama di ketiga kondisi: 10 angka × 6 speaker. Time-stretch mempertahankan pitch. Hasil ini bersifat eksploratif dan tidak mewakili seluruh 600 rekaman uji.')
     tname=st.selectbox('Dengarkan contoh perubahan tempo',tempo.file.unique().tolist(),key='tempo_clip')
     rr=M[M.file==tname].iloc[0];bt=get_audio(rr.relative_path)
     if bt:
@@ -230,8 +230,8 @@ with tabs[4]:
 
 with tabs[5]:
     tag('HOW THE STUDY WORKS');st.subheader('Catatan analisis, sumber, dan batas interpretasi.')
-    st.markdown('''1. **Sampel seimbang:** 5 pengulangan acak per angka per penutur, seed 42; 3.000 dari 30.000 rekaman asli.
-2. **Pisah penutur:** 36 train, 12 validation, 12 test; 1.800 / 600 / 600 rekaman.
+    st.markdown('''1. **Sampel seimbang:** 5 pengulangan acak per angka per speaker, seed 42; 3.000 dari 30.000 rekaman asli.
+2. **Pemisahan speaker:** 36 train, 12 validation, 12 test; 1.800 / 600 / 600 rekaman.
 3. **Preprocessing:** mono, resample 16 kHz, trim hening 30 dB, normalisasi puncak amplitudo.
 4. **Fitur:** 13 MFCC, 40 Mel bands, frame 25 ms dan hop 10 ms. Mean dan SD koefisien dihitung dari frame train saja.
 5. **Model:** exact DTW, biaya lokal Euclidean; 1-NN dengan 180 atau 360 referensi. Jumlah dipilih berdasarkan macro-F1 validation.
